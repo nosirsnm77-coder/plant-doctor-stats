@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0B1F14">
+<title>Plant Doctor — Statistics</title>
+<style>
+  :root {
+    --bg: #0B1F14;
+    --surface: #15321F;
+    --elevated: #1E4129;
+    --brand: #22C55E;
+    --blue: #3B82F6;
+    --teal: #14B8A6;
+    --amber: #F59E0B;
+    --violet: #A855F7;
+    --text: #F8FAFC;
+    --text-muted: #CBD5E1;
+    --text-dim: #94A3B8;
+    --sage: #86EFAC;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background:
+      radial-gradient(circle at 15% 20%, rgba(34,197,94,0.08), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(59,130,246,0.06), transparent 40%),
+      var(--bg);
+    padding: 32px 20px 48px;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 40px; }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 13px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 20px;
+  }
+  .logo .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 12px var(--brand);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #F8FAFC 0%, #86EFAC 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 15px;
+    letter-spacing: 0.3px;
+  }
+  .langs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .lang-btn {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-btn:hover { color: var(--text); border-color: var(--brand); }
+  .lang-btn.active { background: var(--brand); color: #052E16; border-color: var(--brand); font-weight: 600; }
+
+  .hero-card {
+    background: linear-gradient(135deg, var(--elevated) 0%, var(--surface) 100%);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 40px 32px;
+    text-align: center;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(34,197,94,0.15) 0%, transparent 50%);
+    animation: float 8s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, 30px); }
+  }
+  .hero-label {
+    position: relative;
+    font-size: 12px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 12px;
+  }
+  .hero-number {
+    position: relative;
+    font-size: clamp(64px, 14vw, 120px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -3px;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--teal) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .hero-sub {
+    position: relative;
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.16); }
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .card-icon.blue   { background: rgba(59,130,246,0.15); }
+  .card-icon.teal   { background: rgba(20,184,166,0.15); }
+  .card-icon.amber  { background: rgba(245,158,11,0.15); }
+  .card-icon.violet { background: rgba(168,85,247,0.15); }
+  .card-label {
+    font-size: 11px;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 6px;
+  }
+  .card-value {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+  .card-hint {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  footer .updated {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  footer .updated::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 8px var(--brand);
+  }
+  footer a { color: var(--sage); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .err {
+    color: #FCA5A5;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0;
+    font-size: 14px;
+    text-align: center;
+    display: none;
+  }
+  .err.show { display: block; }
+
+  .skeleton { color: transparent !important; background: linear-gradient(90deg, var(--surface), var(--elevated), var(--surface)); background-size: 200% 100%; animation: shimmer 1.5s infinite; -webkit-text-fill-color: transparent; border-radius: 8px; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo"><span class="dot"></span><span data-i18n="live">LIVE STATS</span></div>
+    <h1>Plant Doctor</h1>
+    <div class="subtitle" data-i18n="subtitle">AI-помощник для растений · Live статистика</div>
+    <div class="langs">
+      <button class="lang-btn active" data-lang="ru">Русский</button>
+      <button class="lang-btn" data-lang="tj">Тоҷикӣ</button>
+      <button class="lang-btn" data-lang="en">English</button>
+    </div>
+  </header>
+
+  <div class="err" id="err"></div>
+
+  <div class="hero-card">
+    <div class="hero-label" data-i18n="usersLabel">Активных пользователей</div>
+    <div class="hero-number" id="users">—</div>
+    <div class="hero-sub" data-i18n="usersHint">уникальных установок приложения</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-icon blue">🤖</div>
+      <div class="card-label" data-i18n="totalLabel">Всего AI-запросов</div>
+      <div class="card-value" id="total">—</div>
+      <div class="card-hint" data-i18n="totalHint">диагнозов и консультаций</div>
+    </div>
+    <div class="card">
+      <div class="card-icon teal">📷</div>
+      <div class="card-label" data-i18n="photoLabel">Фото-диагностика</div>
+      <div class="card-value" id="analyze">—</div>
+      <div class="card-hint" data-i18n="photoHint">болезней по фото</div>
+    </div>
+    <div class="card">
+      <div class="card-icon amber">🎙️</div>
+      <div class="card-label" data-i18n="voiceLabel">Голосовой агроном</div>
+      <div class="card-value" id="voice">—</div>
+      <div class="card-hint" data-i18n="voiceHint">голосовых вопросов</div>
+    </div>
+    <div class="card">
+      <div class="card-icon violet">🌿</div>
+      <div class="card-label" data-i18n="herbLabel">Лечебные травы</div>
+      <div class="card-value" id="herb">—</div>
+      <div class="card-hint" data-i18n="herbHint">определений растений</div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="updated"><span data-i18n="updated">Обновлено</span>: <span id="updated">—</span></div>
+    <div>© 2026 Носирҷон Солиев · <a href="https://nosirsnm77-coder.github.io/plant-doctor-privacy/" data-i18n="privacy">Privacy Policy</a></div>
+  </footer>
+</div>
+
+<script>
+  const API = 'https://plant-doctor-backend-six.vercel.app/api/stats';
+  const REFRESH_MS = 30000;
+
+  const I18N = {
+    ru: {
+      live: 'LIVE СТАТИСТИКА',
+      subtitle: 'AI-помощник для растений · Live статистика',
+      usersLabel: 'Активных пользователей',
+      usersHint: 'уникальных установок приложения',
+      totalLabel: 'Всего AI-запросов',
+      totalHint: 'диагнозов и консультаций',
+      photoLabel: 'Фото-диагностика',
+      photoHint: 'болезней по фото',
+      voiceLabel: 'Голосовой агроном',
+      voiceHint: 'голосовых вопросов',
+      herbLabel: 'Лечебные травы',
+      herbHint: 'определений растений',
+      updated: 'Обновлено',
+      privacy: 'Политика конфиденциальности',
+      err: 'Не удалось загрузить статистику',
+    },
+    tj: {
+      live: 'ОМОРИ ЗИНДА',
+      subtitle: 'Ёрдамчии AI барои растаниҳо · Омори зинда',
+      usersLabel: 'Корбарони фаъол',
+      usersHint: 'насби нодири барнома',
+      totalLabel: 'Ҳамаи дархостҳои AI',
+      totalHint: 'ташхис ва машварат',
+      photoLabel: 'Ташхис аз рӯйи акс',
+      photoHint: 'касалиҳо аз акс',
+      voiceLabel: 'Агрономи овозӣ',
+      voiceHint: 'саволҳои овозӣ',
+      herbLabel: 'Растаниҳои шифобахш',
+      herbHint: 'муайянкунии растаниҳо',
+      updated: 'Навсозӣ шуд',
+      privacy: 'Сиёсати махфият',
+      err: 'Бор кардани омор муваффақ нашуд',
+    },
+    en: {
+      live: 'LIVE STATS',
+      subtitle: 'AI-powered plant care · Live statistics',
+      usersLabel: 'Active users',
+      usersHint: 'unique app installs',
+      totalLabel: 'Total AI requests',
+      totalHint: 'diagnoses & consultations',
+      photoLabel: 'Photo diagnosis',
+      photoHint: 'disease detections',
+      voiceLabel: 'Voice agronomist',
+      voiceHint: 'voice questions',
+      herbLabel: 'Medicinal herbs',
+      herbHint: 'plant identifications',
+      updated: 'Updated',
+      privacy: 'Privacy Policy',
+      err: 'Failed to load statistics',
+    },
+  };
+
+  let currentLang = 'ru';
+
+  function applyI18n() {
+    const dict = I18N[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.documentElement.lang = currentLang === 'tj' ? 'tg' : currentLang;
+  }
+
+  document.querySelectorAll('.lang-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      currentLang = b.dataset.lang;
+      applyI18n();
+    });
+  });
+
+  function fmt(n) {
+    if (n == null || isNaN(n)) return '—';
+    return new Intl.NumberFormat('ru-RU').format(n);
+  }
+  function fmtTime(iso) {
+    try { return new Date(iso).toLocaleString(currentLang === 'tj' ? 'ru-RU' : currentLang); }
+    catch (_) { return iso; }
+  }
+
+  async function load() {
+    const err = document.getElementById('err');
+    err.classList.remove('show');
+    try {
+      const r = await fetch(API, { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      const data = await r.json();
+      document.getElementById('users').textContent = fmt(data.users);
+      document.getElementById('total').textContent = fmt(data.requests?.total);
+      document.getElementById('analyze').textContent = fmt(data.requests?.analyze);
+      document.getElementById('voice').textContent = fmt(data.requests?.voice);
+      document.getElementById('herb').textContent = fmt(data.requests?.herb);
+      document.getElementById('updated').textContent = fmtTime(data.lastUpdated);
+    } catch (e) {
+      err.textContent = I18N[currentLang].err;
+      err.classList.add('show');
+    }
+  }
+
+  applyI18n();
+  load();
+  setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>

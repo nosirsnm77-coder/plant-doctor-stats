@@ -2,277 +2,509 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0B1F14">
-<title>Plant Doctor — Statistics</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0F0C" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Plant Doctor — AI-помощник для растений. Live статистика пользователей и AI-запросов.">
+<title>Plant Doctor — Live Statistics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ============================================================
+     Plant Doctor — Stats · Design System v3.0 (Light Minimalism + Sage)
+     Tokens mirror /design-system/MASTER.md
+     ============================================================ */
   :root {
-    --bg: #0B1F14;
-    --surface: #15321F;
-    --elevated: #1E4129;
-    --brand: #22C55E;
-    --blue: #3B82F6;
-    --teal: #14B8A6;
-    --amber: #F59E0B;
-    --violet: #A855F7;
-    --text: #F8FAFC;
-    --text-muted: #CBD5E1;
-    --text-dim: #94A3B8;
-    --sage: #86EFAC;
-    --border: rgba(255,255,255,0.08);
+    /* Surfaces */
+    --bg: #E4EFD0;
+    --surface: #FFFFFF;
+    --surface-2: #D7E4BB;
+    --border: #C9D8A6;
+    --border-strong: #B5C68B;
+    /* Text */
+    --text: #0F1B12;
+    --text-2: #475569;
+    --text-3: #94A3B8;
+    /* Brand */
+    --brand: #16A34A;
+    --brand-hover: #15803D;
+    --brand-soft: #DCFCE7;
+    --brand-ink: #052E16;
+    --sage: #65A30D;
+    /* Semantic */
+    --danger: #B91C1C;
+    /* Motion */
+    --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+    --dur-fast: 120ms;
+    --dur: 200ms;
+    /* Shadows */
+    --shadow-1: 0 1px 2px rgba(15, 27, 18, 0.04);
+    --shadow-2: 0 2px 8px rgba(15, 27, 18, 0.06), 0 1px 2px rgba(15, 27, 18, 0.04);
+    --shadow-3: 0 12px 32px rgba(15, 27, 18, 0.08), 0 2px 8px rgba(15, 27, 18, 0.04);
+    --shadow-focus: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    /* Radii */
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 24px;
+    --r-full: 999px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0A0F0C;
+      --surface: #111714;
+      --surface-2: #161D19;
+      --border: #1F2A23;
+      --border-strong: #2A372F;
+      --text: #F4F4EE;
+      --text-2: #BCC4BD;
+      --text-3: #7B847D;
+      --brand: #22C55E;
+      --brand-hover: #16A34A;
+      --brand-soft: #14291C;
+      --brand-ink: #052E16;
+    }
+  }
+  /* User toggle override */
+  html[data-theme="light"] {
+    --bg: #E4EFD0; --surface: #FFFFFF; --surface-2: #D7E4BB;
+    --border: #C9D8A6; --border-strong: #B5C68B;
+    --text: #0F1B12; --text-2: #475569; --text-3: #94A3B8;
+    --brand: #16A34A; --brand-hover: #15803D; --brand-soft: #DCFCE7;
+  }
+  html[data-theme="dark"] {
+    --bg: #0A0F0C; --surface: #111714; --surface-2: #161D19;
+    --border: #1F2A23; --border-strong: #2A372F;
+    --text: #F4F4EE; --text-2: #BCC4BD; --text-3: #7B847D;
+    --brand: #22C55E; --brand-hover: #16A34A; --brand-soft: #14291C;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; padding: 0; }
+
   html, body {
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
   }
   body {
-    background:
-      radial-gradient(circle at 15% 20%, rgba(34,197,94,0.08), transparent 40%),
-      radial-gradient(circle at 85% 80%, rgba(59,130,246,0.06), transparent 40%),
-      var(--bg);
-    padding: 32px 20px 48px;
+    padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 32px) 64px;
+    line-height: 1.6;
   }
-  .container { max-width: 980px; margin: 0 auto; }
-  header { text-align: center; margin-bottom: 40px; }
-  .logo {
+
+  .container { max-width: 1080px; margin: 0 auto; }
+
+  /* ===== Header ===== */
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 48px;
+    gap: 16px;
+  }
+
+  .top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .brand-mark {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 18px;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .brand-mark svg { color: var(--brand); }
+
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-full);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 13px;
-    letter-spacing: 1.2px;
+    color: var(--text-2);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--dur-fast) var(--ease);
+  }
+  .theme-toggle:hover { background: var(--surface-2); color: var(--text); }
+  .theme-toggle:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .theme-toggle .sun { display: none; }
+  .theme-toggle .moon { display: block; }
+  html[data-theme="dark"] .theme-toggle .sun { display: block; }
+  html[data-theme="dark"] .theme-toggle .moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .theme-toggle .sun { display: block; }
+    html:not([data-theme="light"]) .theme-toggle .moon { display: none; }
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--brand-soft);
+    color: var(--brand-hover);
+    border-radius: var(--r-full);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--sage);
-    margin-bottom: 20px;
   }
-  .logo .dot {
-    width: 8px; height: 8px; border-radius: 50%;
+  .live-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
     background: var(--brand);
-    box-shadow: 0 0 12px var(--brand);
-    animation: pulse 2s infinite;
+    box-shadow: 0 0 8px var(--brand);
+    animation: pulse 2s var(--ease) infinite;
   }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+  }
+
   h1 {
     font-size: clamp(32px, 5vw, 48px);
-    font-weight: 800;
-    letter-spacing: -1px;
-    margin-bottom: 8px;
-    background: linear-gradient(135deg, #F8FAFC 0%, #86EFAC 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
   }
+
   .subtitle {
-    color: var(--text-dim);
-    font-size: 15px;
-    letter-spacing: 0.3px;
+    color: var(--text-2);
+    font-size: 16px;
+    max-width: 520px;
   }
+
   .langs {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    margin-top: 20px;
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-full);
+    margin-top: 8px;
   }
   .lang-btn {
     background: transparent;
-    color: var(--text-dim);
-    border: 1px solid var(--border);
-    border-radius: 999px;
+    color: var(--text-2);
+    border: none;
+    border-radius: var(--r-full);
     padding: 6px 14px;
     font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all var(--dur-fast) var(--ease);
   }
-  .lang-btn:hover { color: var(--text); border-color: var(--brand); }
-  .lang-btn.active { background: var(--brand); color: #052E16; border-color: var(--brand); font-weight: 600; }
+  .lang-btn:hover { color: var(--text); }
+  .lang-btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .lang-btn.active {
+    background: var(--brand);
+    color: var(--brand-ink);
+  }
+  html[data-theme="dark"] .lang-btn.active,
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .lang-btn.active { color: #052E16; }
+  }
 
-  .hero-card {
-    background: linear-gradient(135deg, var(--elevated) 0%, var(--surface) 100%);
+  /* ===== Hero ===== */
+  .hero {
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 28px;
-    padding: 40px 32px;
+    border-radius: var(--r-xl);
+    padding: clamp(32px, 5vw, 56px) clamp(24px, 4vw, 40px);
     text-align: center;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
     position: relative;
     overflow: hidden;
+    box-shadow: var(--shadow-1);
   }
-  .hero-card::before {
+  .hero::before {
     content: '';
     position: absolute;
-    top: -50%; left: -50%;
-    width: 200%; height: 200%;
-    background: radial-gradient(circle, rgba(34,197,94,0.15) 0%, transparent 50%);
-    animation: float 8s ease-in-out infinite;
-  }
-  @keyframes float {
-    0%, 100% { transform: translate(0, 0); }
-    50% { transform: translate(30px, 30px); }
+    top: 0; right: 0;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, var(--brand-soft) 0%, transparent 70%);
+    transform: translate(40%, -40%);
+    pointer-events: none;
   }
   .hero-label {
     position: relative;
     font-size: 12px;
-    letter-spacing: 1.4px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--sage);
-    margin-bottom: 12px;
+    color: var(--text-2);
+    margin-bottom: 16px;
   }
   .hero-number {
     position: relative;
-    font-size: clamp(64px, 14vw, 120px);
-    font-weight: 800;
+    font-size: clamp(72px, 14vw, 128px);
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -3px;
-    background: linear-gradient(135deg, var(--brand) 0%, var(--teal) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 8px;
+    letter-spacing: -0.04em;
+    color: var(--brand);
+    margin-bottom: 12px;
+    font-variant-numeric: tabular-nums;
   }
   .hero-sub {
     position: relative;
-    color: var(--text-muted);
+    color: var(--text-2);
     font-size: 15px;
+    max-width: 360px;
+    margin: 0 auto;
   }
 
+  /* ===== Grid ===== */
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 24px;
-    transition: transform 0.2s, border-color 0.2s;
-  }
-  .card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.16); }
-  .card-icon {
-    width: 44px; height: 44px;
-    border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
-    margin-bottom: 14px;
-  }
-  .card-icon.blue   { background: rgba(59,130,246,0.15); }
-  .card-icon.teal   { background: rgba(20,184,166,0.15); }
-  .card-icon.amber  { background: rgba(245,158,11,0.15); }
-  .card-icon.violet { background: rgba(168,85,247,0.15); }
-  .card-label {
-    font-size: 11px;
-    letter-spacing: 1.1px;
-    text-transform: uppercase;
-    color: var(--sage);
-    margin-bottom: 6px;
-  }
-  .card-value {
-    font-size: 36px;
-    font-weight: 700;
-    letter-spacing: -1px;
-    margin-bottom: 4px;
-  }
-  .card-hint {
-    font-size: 13px;
-    color: var(--text-dim);
+    gap: 12px;
+    margin-bottom: 32px;
   }
 
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 24px;
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    box-shadow: var(--shadow-1);
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-2);
+    border-color: var(--border-strong);
+  }
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-md);
+    background: var(--brand-soft);
+    color: var(--brand-hover);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-hint {
+    font-size: 13px;
+    color: var(--text-3);
+  }
+
+  /* ===== Footer ===== */
   footer {
     text-align: center;
-    color: var(--text-dim);
+    color: var(--text-3);
     font-size: 13px;
-    margin-top: 32px;
-    padding-top: 24px;
+    padding-top: 32px;
     border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
   }
-  footer .updated {
+  .updated-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 8px;
+    padding: 6px 12px;
+    background: var(--surface-2);
+    border-radius: var(--r-full);
+    color: var(--text-2);
+    font-weight: 500;
   }
-  footer .updated::before {
+  .updated-pill::before {
     content: '';
-    width: 6px; height: 6px; border-radius: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
     background: var(--brand);
-    box-shadow: 0 0 8px var(--brand);
   }
-  footer a { color: var(--sage); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+  footer a {
+    color: var(--text-2);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  footer a:hover { color: var(--brand-hover); border-bottom-color: currentColor; }
+  footer a:focus-visible { outline: none; box-shadow: var(--shadow-focus); border-radius: 4px; }
+
+  /* ===== Error state ===== */
   .err {
-    color: #FCA5A5;
-    background: rgba(239,68,68,0.1);
-    border: 1px solid rgba(239,68,68,0.3);
-    border-radius: 12px;
-    padding: 14px;
-    margin: 16px 0;
+    color: var(--danger);
+    background: rgba(185, 28, 28, 0.06);
+    border: 1px solid rgba(185, 28, 28, 0.2);
+    border-radius: var(--r-md);
+    padding: 12px 16px;
+    margin-bottom: 16px;
     font-size: 14px;
     text-align: center;
     display: none;
   }
   .err.show { display: block; }
 
-  .skeleton { color: transparent !important; background: linear-gradient(90deg, var(--surface), var(--elevated), var(--surface)); background-size: 200% 100%; animation: shimmer 1.5s infinite; -webkit-text-fill-color: transparent; border-radius: 8px; }
-  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  /* ===== Skeleton loading ===== */
+  .skeleton {
+    color: transparent !important;
+    background: linear-gradient(90deg, var(--surface-2) 0%, var(--border) 50%, var(--surface-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s var(--ease) infinite;
+    border-radius: 6px;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+    min-width: 1ch;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* ===== Reduced motion ===== */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* ===== Small screens ===== */
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { padding: 18px; }
+    .stat-value { font-size: 26px; }
+  }
+  @media (max-width: 360px) {
+    .grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div class="logo"><span class="dot"></span><span data-i18n="live">LIVE STATS</span></div>
+    <div class="top-bar">
+      <span class="brand-mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6"/>
+        </svg>
+        Plant Doctor
+      </span>
+      <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme" type="button">
+        <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+
+    <span class="live-pill"><span class="dot"></span><span data-i18n="live">Live статистика</span></span>
     <h1>Plant Doctor</h1>
-    <div class="subtitle" data-i18n="subtitle">AI-помощник для растений · Live статистика</div>
-    <div class="langs">
-      <button class="lang-btn active" data-lang="ru">Русский</button>
-      <button class="lang-btn" data-lang="tj">Тоҷикӣ</button>
-      <button class="lang-btn" data-lang="en">English</button>
+    <p class="subtitle" data-i18n="subtitle">AI-помощник для растений · реальные данные</p>
+
+    <div class="langs" role="group" aria-label="Language">
+      <button class="lang-btn active" data-lang="ru" type="button">Русский</button>
+      <button class="lang-btn" data-lang="tj" type="button">Тоҷикӣ</button>
+      <button class="lang-btn" data-lang="en" type="button">English</button>
     </div>
   </header>
 
-  <div class="err" id="err"></div>
+  <div class="err" id="err" role="alert"></div>
 
-  <div class="hero-card">
-    <div class="hero-label" data-i18n="usersLabel">Активных пользователей</div>
-    <div class="hero-number" id="users">—</div>
+  <section class="hero" aria-labelledby="hero-label">
+    <div class="hero-label" id="hero-label" data-i18n="usersLabel">Активных пользователей</div>
+    <div class="hero-number"><span id="users" class="skeleton">000</span></div>
     <div class="hero-sub" data-i18n="usersHint">уникальных установок приложения</div>
-  </div>
+  </section>
 
   <div class="grid">
-    <div class="card">
-      <div class="card-icon blue">🤖</div>
-      <div class="card-label" data-i18n="totalLabel">Всего AI-запросов</div>
-      <div class="card-value" id="total">—</div>
-      <div class="card-hint" data-i18n="totalHint">диагнозов и консультаций</div>
-    </div>
-    <div class="card">
-      <div class="card-icon teal">📷</div>
-      <div class="card-label" data-i18n="photoLabel">Фото-диагностика</div>
-      <div class="card-value" id="analyze">—</div>
-      <div class="card-hint" data-i18n="photoHint">болезней по фото</div>
-    </div>
-    <div class="card">
-      <div class="card-icon amber">🎙️</div>
-      <div class="card-label" data-i18n="voiceLabel">Голосовой агроном</div>
-      <div class="card-value" id="voice">—</div>
-      <div class="card-hint" data-i18n="voiceHint">голосовых вопросов</div>
-    </div>
-    <div class="card">
-      <div class="card-icon violet">🌿</div>
-      <div class="card-label" data-i18n="herbLabel">Лечебные травы</div>
-      <div class="card-value" id="herb">—</div>
-      <div class="card-hint" data-i18n="herbHint">определений растений</div>
-    </div>
+    <article class="stat-card">
+      <div class="stat-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+        </svg>
+      </div>
+      <div class="stat-label" data-i18n="totalLabel">Всего AI-запросов</div>
+      <div class="stat-value"><span id="total" class="skeleton">000</span></div>
+      <div class="stat-hint" data-i18n="totalHint">диагнозов и консультаций</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+        </svg>
+      </div>
+      <div class="stat-label" data-i18n="photoLabel">Фото-диагностика</div>
+      <div class="stat-value"><span id="analyze" class="skeleton">000</span></div>
+      <div class="stat-hint" data-i18n="photoHint">болезней по фото</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
+        </svg>
+      </div>
+      <div class="stat-label" data-i18n="voiceLabel">Голосовой агроном</div>
+      <div class="stat-value"><span id="voice" class="skeleton">000</span></div>
+      <div class="stat-hint" data-i18n="voiceHint">голосовых вопросов</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>
+        </svg>
+      </div>
+      <div class="stat-label" data-i18n="herbLabel">Лечебные травы</div>
+      <div class="stat-value"><span id="herb" class="skeleton">000</span></div>
+      <div class="stat-hint" data-i18n="herbHint">определений растений</div>
+    </article>
   </div>
 
   <footer>
-    <div class="updated"><span data-i18n="updated">Обновлено</span>: <span id="updated">—</span></div>
+    <div class="updated-pill"><span data-i18n="updated">Обновлено</span> · <span id="updated">—</span></div>
     <div>© 2026 Носирҷон Солиев · <a href="https://nosirsnm77-coder.github.io/plant-doctor-privacy/" data-i18n="privacy">Privacy Policy</a></div>
   </footer>
 </div>
@@ -283,8 +515,8 @@
 
   const I18N = {
     ru: {
-      live: 'LIVE СТАТИСТИКА',
-      subtitle: 'AI-помощник для растений · Live статистика',
+      live: 'Live статистика',
+      subtitle: 'AI-помощник для растений · реальные данные',
       usersLabel: 'Активных пользователей',
       usersHint: 'уникальных установок приложения',
       totalLabel: 'Всего AI-запросов',
@@ -300,8 +532,8 @@
       err: 'Не удалось загрузить статистику',
     },
     tj: {
-      live: 'ОМОРИ ЗИНДА',
-      subtitle: 'Ёрдамчии AI барои растаниҳо · Омори зинда',
+      live: 'Омори зинда',
+      subtitle: 'Ёрдамчии AI барои растаниҳо · маълумоти воқеӣ',
       usersLabel: 'Корбарони фаъол',
       usersHint: 'насби нодири барнома',
       totalLabel: 'Ҳамаи дархостҳои AI',
@@ -317,8 +549,8 @@
       err: 'Бор кардани омор муваффақ нашуд',
     },
     en: {
-      live: 'LIVE STATS',
-      subtitle: 'AI-powered plant care · Live statistics',
+      live: 'Live statistics',
+      subtitle: 'AI plant care assistant · real-time data',
       usersLabel: 'Active users',
       usersHint: 'unique app installs',
       totalLabel: 'Total AI requests',
@@ -335,7 +567,11 @@
     },
   };
 
-  let currentLang = 'ru';
+  const STORAGE_LANG = 'pd_stats_lang';
+  const STORAGE_THEME = 'pd_stats_theme';
+
+  let currentLang = localStorage.getItem(STORAGE_LANG) || 'ru';
+  if (!I18N[currentLang]) currentLang = 'ru';
 
   function applyI18n() {
     const dict = I18N[currentLang];
@@ -344,24 +580,46 @@
       if (dict[k]) el.textContent = dict[k];
     });
     document.documentElement.lang = currentLang === 'tj' ? 'tg' : currentLang;
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.lang === currentLang);
+    });
   }
 
   document.querySelectorAll('.lang-btn').forEach((b) => {
     b.addEventListener('click', () => {
-      document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active');
       currentLang = b.dataset.lang;
+      localStorage.setItem(STORAGE_LANG, currentLang);
       applyI18n();
     });
   });
 
+  // Theme toggle
+  const savedTheme = localStorage.getItem(STORAGE_THEME);
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const isDark = current === 'dark' || (!current && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const next = isDark ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem(STORAGE_THEME, next);
+  });
+
   function fmt(n) {
-    if (n == null || isNaN(n)) return '—';
+    if (n == null || Number.isNaN(n)) return '—';
     return new Intl.NumberFormat('ru-RU').format(n);
   }
   function fmtTime(iso) {
     try { return new Date(iso).toLocaleString(currentLang === 'tj' ? 'ru-RU' : currentLang); }
     catch (_) { return iso; }
+  }
+
+  function setVal(id, v) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('skeleton');
+    el.textContent = v;
   }
 
   async function load() {
@@ -371,12 +629,12 @@
       const r = await fetch(API, { cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
       const data = await r.json();
-      document.getElementById('users').textContent = fmt(data.users);
-      document.getElementById('total').textContent = fmt(data.requests?.total);
-      document.getElementById('analyze').textContent = fmt(data.requests?.analyze);
-      document.getElementById('voice').textContent = fmt(data.requests?.voice);
-      document.getElementById('herb').textContent = fmt(data.requests?.herb);
-      document.getElementById('updated').textContent = fmtTime(data.lastUpdated);
+      setVal('users',   fmt(data.users));
+      setVal('total',   fmt(data.requests?.total));
+      setVal('analyze', fmt(data.requests?.analyze));
+      setVal('voice',   fmt(data.requests?.voice));
+      setVal('herb',    fmt(data.requests?.herb));
+      setVal('updated', fmtTime(data.lastUpdated));
     } catch (e) {
       err.textContent = I18N[currentLang].err;
       err.classList.add('show');
